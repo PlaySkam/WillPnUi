@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-DEFAULT_REPO=""
+DEFAULT_REPO="PlaySkam/WillPnUi"
 
 ROOT=/opt/willpn
 DATA=/var/lib/willpn
@@ -304,7 +304,7 @@ download_and_run() {
   REPO=${REPO:-$DEFAULT_REPO}
   BRANCH=${BRANCH:-main}
   [[ $REPO =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] ||
-    die "Which repository? Example: curl -fsSL .../install.sh | sudo bash -s -- OWNER/REPO"
+    die "Invalid repository name. Example: curl -fsSL .../install.sh | sudo bash -s -- PlaySkam/WillPnUi"
   [[ $BRANCH =~ ^[A-Za-z0-9_./-]+$ ]] || die "Invalid branch name."
 
   WORK=$(mktemp -d)

@@ -7,6 +7,26 @@
 - Данные хранятся в SQLite (`/var/lib/willpn/willpn.db`).
 - Работает как служба systemd под отдельным пользователем `willpn` с жёсткой песочницей.
 
+## Быстрая установка
+
+Нужен VPS с Ubuntu 20.04+, Debian 11+ или AlmaLinux/Rocky 9+ и доступом root.
+
+**Вариант 1. Из командной строки Windows (cmd или PowerShell).** Откройте `cmd`, вставьте команду, замените `1.2.3.4` на IP своего сервера и нажмите Enter. Затем введите пароль root от VPS:
+
+```
+ssh root@1.2.3.4 "curl -fsSL https://raw.githubusercontent.com/PlaySkam/WillPnUi/main/install.sh | bash"
+```
+
+**Вариант 2. Если вы уже подключились к серверу по SSH**, вставьте в его терминал:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/PlaySkam/WillPnUi/main/install.sh | sudo bash
+```
+
+Если вы вошли как `root`, а команды `sudo` на сервере нет, уберите `sudo` из конца команды.
+
+Через 1–2 минуты установщик покажет адрес API, токен и открытые порты. Посмотреть их снова можно командой `sudo willpn info` на сервере.
+
 ## Содержание
 
 - [Протоколы](#протоколы)
@@ -64,16 +84,18 @@ API слушает порт **2087** (или 12087 / 22087, если занят)
 Требования: Ubuntu 20.04+, Debian 11+ или AlmaLinux/Rocky 9+, systemd, x86_64 или ARM64, root.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/OWNER/REPO/main/install.sh | sudo bash -s -- OWNER/REPO
+curl -fsSL https://raw.githubusercontent.com/PlaySkam/WillPnUi/main/install.sh | sudo bash
 ```
 
-`OWNER/REPO` замените на свой репозиторий на GitHub (он должен быть публичным). Чтобы не указывать его каждый раз, впишите его в переменную `DEFAULT_REPO` в начале `install.sh`.
+Код скачивается из репозитория [PlaySkam/WillPnUi](https://github.com/PlaySkam/WillPnUi), он прописан в `install.sh` (переменная `DEFAULT_REPO`). Чтобы ставить из форка, передайте его имя: `... | sudo bash -s -- ИМЯ/РЕПОЗИТОРИЙ`.
 
 ### Параметры установщика
 
+Параметры передаются после `bash -s --`.
+
 | Параметр          | Что делает                                                                 |
 |-------------------|----------------------------------------------------------------------------|
-| `OWNER/REPO`      | Репозиторий, из которого скачивается WillPn (или `--repo OWNER/REPO`)     |
+| `ИМЯ/РЕПОЗИТОРИЙ` | Другой репозиторий вместо `PlaySkam/WillPnUi` (или `--repo ИМЯ/РЕПОЗИТОРИЙ`) |
 | `--ip 1.2.3.4`    | Публичный IP или домен. По умолчанию определяется сам (ipify, AWS, ifconfig.me) |
 | `--port 2087`     | Порт API. Нельзя 80                                                        |
 | `--flag 🇩🇪`       | Эмодзи-флаг в начале названий протоколов. `--flag ""` убирает его. По умолчанию 🇳🇱 |
@@ -84,8 +106,8 @@ curl -fsSL https://raw.githubusercontent.com/OWNER/REPO/main/install.sh | sudo b
 Пример:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/OWNER/REPO/main/install.sh \
-  | sudo bash -s -- OWNER/REPO --ip 203.0.113.10 --flag 🇩🇪
+curl -fsSL https://raw.githubusercontent.com/PlaySkam/WillPnUi/main/install.sh \
+  | sudo bash -s -- --ip 203.0.113.10 --flag 🇩🇪
 ```
 
 Можно запустить и из клонированного репозитория: `sudo bash install.sh`. Тогда файлы берутся из папки рядом со скриптом (кроме общих папок вроде `/tmp`).
@@ -940,7 +962,7 @@ wp GET '/logs?file=willpn&contains=error'
 | Проблема                                  | Что делать                                                    |
 |-------------------------------------------|---------------------------------------------------------------|
 | `Cannot detect the public IP`             | Укажите `--ip 1.2.3.4`                                        |
-| `Cannot download. Is the repository public?` | Проверьте `OWNER/REPO`, ветку и что репозиторий публичный |
+| `Cannot download. Is the repository public?` | Проверьте, что репозиторий [PlaySkam/WillPnUi](https://github.com/PlaySkam/WillPnUi) публичный и ветка `main` существует |
 | В `willpn info` ошибка Let's Encrypt      | Откройте 80/tcp в облачном файрволе. Повтор идёт раз в час, или `wp POST /certificate/renew` |
 | Клиент не подключается                    | Откройте порты протоколов (TCP и UDP для Hysteria) в облачном файрволе |
 | `applied: false` в ответе                 | Смотрите `core_error`, `wp GET /core/logs`, `sudo willpn logs` |
